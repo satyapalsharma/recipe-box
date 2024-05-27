@@ -1,3 +1,4 @@
+import uuid
 from sqlalchemy.orm import Session
 from src.backend.models.recipe import Recipe
 from src.backend.schemas.recipe import RecipeCreate, RecipeUpdate
@@ -15,7 +16,8 @@ class RecipeService:
             difficulty=recipe.difficulty,
             image_url=recipe.image_url,
             source_url=recipe.source_url,
-            user_id=1  # TODO: Get from current user
+            user_id=1,  # TODO: Get from current user
+            share_token=str(uuid.uuid4())
         )
         db.add(db_recipe)
         db.commit()
@@ -27,6 +29,12 @@ class RecipeService:
     
     def get_by_id(self, db: Session, recipe_id: int):
         recipe = db.query(Recipe).filter(Recipe.id == recipe_id).first()
+        if not recipe:
+            raise NotFoundException("Recipe")
+        return recipe
+
+    def get_by_share_token(self, db: Session, share_token: str):
+        recipe = db.query(Recipe).filter(Recipe.share_token == share_token).first()
         if not recipe:
             raise NotFoundException("Recipe")
         return recipe
