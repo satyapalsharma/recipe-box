@@ -18,7 +18,7 @@ recipe_tag = Table(
 
 class Recipe(Base):
     __tablename__ = "recipes"
-    
+
     id = Column(Integer, primary_key=True, index=True)
     title = Column(String, nullable=False, index=True)
     description = Column(Text)
@@ -32,7 +32,7 @@ class Recipe(Base):
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
-    
+
     # Relationships
     user = relationship("User", back_populates="recipes")
     categories = relationship("Category", secondary=recipe_category, back_populates="recipes")
@@ -41,3 +41,4 @@ class Recipe(Base):
     ratings = relationship("Rating", back_populates="recipe", cascade="all, delete-orphan")
     nutritional_info = relationship("NutritionalInfo", back_populates="recipe", uselist=False, cascade="all, delete-orphan")
     meal_plans = relationship("MealPlan", back_populates="recipe", cascade="all, delete-orphan")
+    favorites = relationship("Favorite", back_populates="recipe", cascade="all, delete-orphan")
