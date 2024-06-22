@@ -15,6 +15,7 @@ class RecipeBase(BaseModel):
     difficulty: Optional[str] = None
     image_url: Optional[str] = None
     source_url: Optional[str] = None
+    ingredients: Optional[List[str]] = None
 
 class RecipeCreate(RecipeBase):
     category_ids: Optional[List[int]] = []
