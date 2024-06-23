@@ -15,6 +15,7 @@ class RecipeService:
             difficulty=recipe.difficulty,
             image_url=recipe.image_url,
             source_url=recipe.source_url,
+            ingredients=recipe.ingredients,
             user_id=1  # TODO: Get from current user
         )
         db.add(db_recipe)
