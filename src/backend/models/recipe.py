@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Text, Float, DateTime, ForeignKey, Boolean, Table
+from sqlalchemy import Column, Integer, String, Text, Float, DateTime, ForeignKey, Boolean, Table, JSON
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from src.backend.database import Base
@@ -13,7 +13,7 @@ recipe_category = Table(
 recipe_tag = Table(
     'recipe_tags', Base.metadata,
     Column('recipe_id', Integer, ForeignKey('recipes.id'), primary_key=True),
-    Column('tag_id', Integer, ForeignKey('tags.id'), primary_key=True)
+    Column('category_id', Integer, ForeignKey('tags.id'), primary_key=True)
 )
 
 class Recipe(Base):
@@ -25,8 +25,10 @@ class Recipe(Base):
     instructions = Column(Text, nullable=False)
     prep_time = Column(Integer)
     cook_time = Column(Integer)
+    cooking_time_minutes = Column(Integer, nullable=False)
     servings = Column(Integer)
     difficulty = Column(String)
+    ingredients = Column(JSON, nullable=False, default=list)
     image_url = Column(String)
     source_url = Column(String)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
