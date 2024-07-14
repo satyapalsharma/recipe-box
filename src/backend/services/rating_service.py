@@ -9,7 +9,7 @@ class RatingService:
     def create_or_update(self, db: Session, user_id: int, recipe_id: int, rating_value: int):
         # Validate rating value
         if rating_value < 1 or rating_value > 5:
-            raise ValidationException("Rating must be between 1 and 5")
+            raise ValidationException("Rating must be between 1 and 5", status_code=400)
         
         # Check if recipe exists
         recipe = db.query(Recipe).filter(Recipe.id == recipe_id).first()
