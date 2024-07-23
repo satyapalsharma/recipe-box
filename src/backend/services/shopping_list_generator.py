@@ -12,8 +12,8 @@ KNOWN_UNITS = {
     'stalk', 'stalks', 'leaf', 'leaves', 'strip', 'strips', 'slice', 'slices', 'whole',
     'packet', 'packets', 'bag', 'bags', 'box', 'boxes', 'jar', 'jars', 'bottle',
     'bottles', 'stick', 'sticks', 'sprig', 'sprigs', 'handful', 'handfuls', 'sheet',
-    'sheets', 'strip', 'strips', 'cube', 'cubes', 'block', 'blocks', 'piece', 'pieces',
-    'drop', 'drops', 'splash', 'splashes', 'drizzle', 'drizzles', 'gr', 'grams'
+    'sheets', 'cube', 'cubes', 'block', 'blocks', 'drop', 'drops', 'splash', 'splashes',
+    'drizzle', 'drizzles', 'gr', 'grams'
 }
 
 
@@ -57,7 +57,7 @@ def _normalize_name(name: str) -> str:
 
 
 class ShoppingListGeneratorService:
-    def generate(self, db: Session, recipe_ids: List[int]) -> List[dict]:
+    def generate(self, db: Session, recipe_ids: list[int]) -> list[dict]:
         """
         Generate a consolidated shopping list from the given recipe IDs.
         """
@@ -74,7 +74,6 @@ class ShoppingListGeneratorService:
             raise NotFoundException(f"Recipe(s) with id(s): {', '.join(map(str, sorted(missing_ids)))}")
 
         # Collect all ingredients with their parsed components
-        # Each item: (original_string, quantity, unit, name)
         parsed_ingredients = []
         for recipe in recipes:
             if not recipe.ingredients:
@@ -98,17 +97,20 @@ class ShoppingListGeneratorService:
         result = []
         for normalized_name, items in groups.items():
             if not normalized_name:
-                # Items with no parseable name - keep as separate
+                # Items with no parseable name - deduplicate by original string
+                seen = set()
                 for item in items:
-                    result.append({
-                        'name': item['original'],
-                        'quantity': None,
-                        'unit': None
-                    })
+                    if item['original'] not in seen:
+                        seen.add(item['original'])
+                        result.append({
+                            'name': item['original'],
+                            'quantity': None,
+                            'unit': None
+                        })
                 continue
 
             # Try to merge items with same name
-            # First, group by (unit) within the name group
+            # First, group by unit within the name group
             unit_groups = defaultdict(list)
             for item in items:
                 unit_groups[item['unit'].lower() if item['unit'] else ""].append(item)
@@ -127,19 +129,24 @@ class ShoppingListGeneratorService:
                         'unit': unit_items[0]['unit']
                     })
                 else:
-                    # Keep as separate items
+                    # Deduplicate by original string for items without parseable quantities
+                    # or with differing units
+                    seen = set()
                     for item in unit_items:
-                        if item['quantity'] is not None:
-                            result.append({
-                                'name': item['name'],
-                                'quantity': item['quantity'],
-                                'unit': item['unit']
-                            })
-                        else:
-                            result.append({
-                                'name': item['original'],
-                                'quantity': None,
-                                'unit': None
-                            })
+                        key = (item['original'], item['unit'])
+                        if key not in seen:
+                            seen.add(key)
+                            if item['quantity'] is not None:
+                                result.append({
+                                    'name': item['name'],
+                                    'quantity': item['quantity'],
+                                    'unit': item['unit']
+                                })
+                            else:
+                                result.append({
+                                    'name': item['original'],
+                                    'quantity': None,
+                                    'unit': None
+                                })
 
         return result
