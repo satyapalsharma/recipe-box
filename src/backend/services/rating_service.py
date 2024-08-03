@@ -6,6 +6,21 @@ from src.backend.schemas.rating import RatingCreate
 from src.backend.utils.errors import NotFoundException, ValidationException
 
 class RatingService:
+    def create(self, db: Session, rating: RatingCreate):
+        db_rating = Rating(
+            value=rating.value,
+            recipe_id=rating.recipe_id,
+            user_id=1  # Default user for backward compatibility
+        )
+        db.add(db_rating)
+        db.commit()
+        db.refresh(db_rating)
+        
+        # Recalculate recipe average rating and count
+        self.recalculate_recipe_rating(db, rating.recipe_id)
+        
+        return db_rating
+    
     def create_or_update(self, db: Session, user_id: int, recipe_id: int, rating_value: int):
         # Validate rating value
         if rating_value < 1 or rating_value > 5:
