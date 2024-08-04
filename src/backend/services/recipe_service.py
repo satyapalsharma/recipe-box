@@ -3,6 +3,7 @@ from src.backend.models.recipe import Recipe
 from src.backend.schemas.recipe import RecipeCreate, RecipeUpdate
 from src.backend.utils.errors import NotFoundException
 
+
 class RecipeService:
     def create(self, db: Session, recipe: RecipeCreate):
         db_recipe = Recipe(
@@ -15,6 +16,7 @@ class RecipeService:
             difficulty=recipe.difficulty,
             image_url=recipe.image_url,
             source_url=recipe.source_url,
+            ingredients=recipe.ingredients,
             user_id=1  # TODO: Get from current user
         )
         db.add(db_recipe)
