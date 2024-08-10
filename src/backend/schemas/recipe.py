@@ -17,6 +17,7 @@ class RecipeBase(BaseModel):
     difficulty: Optional[str] = None
     image_url: Optional[str] = None
     source_url: Optional[str] = None
+    ingredients: List[str] = []
 
     @field_validator('cooking_time_minutes')
     @classmethod

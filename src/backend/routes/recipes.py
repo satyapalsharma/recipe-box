@@ -61,5 +61,10 @@ def delete_recipe(
     return None
 
 @router.get("/search/ingredient")
-def search_by_ingredient(ingredient: str = Query(...), db: Session = Depends(get_db)):
-    return recipe_service.search_by_ingredient(db, ingredient)
+def search_by_ingredient(
+    q: str = Query("", description="Comma-separated ingredient search terms"),
+    skip: int = Query(0, ge=0),
+    limit: int = Query(100, ge=1, le=1000),
+    db: Session = Depends(get_db)
+):
+    return recipe_service.search_by_ingredient(db, q, skip, limit)
