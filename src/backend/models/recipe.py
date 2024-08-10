@@ -35,6 +35,8 @@ class Recipe(Base):
     ingredients = Column(JSON, default=list, server_default='[]', nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    average_rating = Column(Float, nullable=True, default=None)
+    rating_count = Column(Integer, nullable=False, default=0)
     
     # Relationships
     user = relationship("User", back_populates="recipes")

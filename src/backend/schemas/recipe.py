@@ -60,6 +60,8 @@ class Recipe(RecipeBase):
     tags: List[Tag] = []
     created_at: datetime
     updated_at: datetime
+    average_rating: Optional[float] = None
+    rating_count: int = 0
     
     class Config:
         from_attributes = True
