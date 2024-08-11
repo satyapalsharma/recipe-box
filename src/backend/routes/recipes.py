@@ -2,15 +2,12 @@ from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
 from src.backend.database import get_db
 from src.backend.schemas.recipe import RecipeCreate, Recipe as RecipeSchema
-from src.backend.schemas.rating import RatingCreate, Rating as RatingSchema
+from src.backend.schemas.nutrition_cutrition import NutritionResponse
 from src.backend.services.recipe_service import RecipeService
-from src.backend.services.rating_service import RatingService
-from src.backend.routes.auth import oauth2_scheme, get_current_user
-from src.backend.utils.errors import UnauthorizedException
+from src.backend.services.nutrition_calculator import calculate_nutrition
 
 router = APIRouter()
 recipe_service = RecipeService()
-rating_service = RatingService()
 
 @router.post("/", response_model=RecipeSchema, status_code=status.HTTP_201_CREATED)
 def create_recipe(recipe: RecipeCreate, db: Session = Depends(get_db)):
@@ -24,6 +21,32 @@ def list_recipes(skip: int = 0, limit: int = 100, db: Session = Depends(get_db))
 def get_recipe(recipe_id: int, db: Session = Depends(get_db)):
     return recipe_service.get_by_id(db, recipe_id)
 
+@router.get("/{recipe_id}/nutrition", response_model=NutritionResponse)
+def get_recipe_nutrition(recipe_id: int, db: Session = Depends(get_db)):
+    recipe = recipe_service.get_by_id(db, recipe_id)
+    ingredients = recipe.ingredients or []
+    servings = recipe.servings or 4
+    
+    nutrition = calculate_nutrition(ingredients, servings)
+    
+    # Count matched ingredients
+    matched = len(ingredients) - len([w for w in nutrition["warnings"] if "Unknown ingredient" in w])
+    
+    return NutritionResponse(
+        calories=nutrition["calories"],
+        protein_g=nutrition["protein_g"],
+        fat_g=nutrition["fat_g"],
+        carbs_g=nutrition["carbs_g"],
+        warnings=nutrition["warnings"],
+        total_calories=nutrition["total_calories"],
+        total_protein_g=nutrition["total_protein_g"],
+        total_fat_g=nutrition["total_fat_g"],
+        total_carbs_g=nutrition["total_carbs_g"],
+        servings=servings,
+        ingredient_count=len(ingredients),
+        matched_ingredients=matched,
+    )
+
 @router.put("/{recipe_id}", response_model=RecipeSchema)
 def update_recipe(recipe_id: int, recipe: RecipeCreate, db: Session = Depends(get_db)):
     return recipe_service.update(db, recipe_id, recipe)
@@ -36,38 +59,3 @@ def delete_recipe(recipe_id: int, db: Session = Depends(get_db)):
 @router.get("/search/ingredient")
 def search_by_ingredient(ingredient: str = Query(...), db: Session = Depends(get_db)):
     return recipe_service.search_by_ingredient(db, ingredient)
-
-@router.post("/{recipe_id}/rate", response_model=RatingSchema, status_code=status.HTTP_201_CREATED)
-def rate_recipe(
-    recipe_id: int,
-    rating_data: RatingCreate,
-    db: Session = Depends(get_db),
-    token: str = Depends(oauth2_scheme)
-):
-    try:
-        current_user = get_current_user(db, token)
-    except UnauthorizedException:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Not authenticated")
-    
-    return rating_service.create_or_update(
-        db=db,
-        user_id=current_user.id,
-        recipe_id=recipe_id,
-        rating_value=rating_data.value
-    )
-
-@router.get("/{recipe_id}/rating", response_model=RatingSchema)
-def get_user_recipe_rating(
-    recipe_id: int,
-    db: Session = Depends(get_db),
-    token: str = Depends(oauth2_scheme)
-):
-    try:
-        current_user = get_current_user(db, token)
-    except UnauthorizedException:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Not authenticated")
-    
-    rating = rating_service.get_user_rating(db, current_user.id, recipe_id)
-    if not rating:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No rating found for this recipe")
-    return rating

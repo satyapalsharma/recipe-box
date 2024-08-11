@@ -1,6 +1,6 @@
 from pydantic import BaseModel
 from datetime import datetime
-from typing import Optional, List
+from typing import Optional, List, Any
 from src.backend.schemas.category import Category
 from src.backend.schemas.tag import Tag
 from src.backend.schemas.user import User
@@ -15,7 +15,7 @@ class RecipeBase(BaseModel):
     difficulty: Optional[str] = None
     image_url: Optional[str] = None
     source_url: Optional[str] = None
-    ingredients: Optional[List[str]] = None
+    ingredients: Optional[Any] = None
 
 class RecipeCreate(RecipeBase):
     category_ids: Optional[List[int]] = []

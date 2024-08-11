@@ -3,6 +3,7 @@ from src.backend.models.recipe import Recipe
 from src.backend.schemas.recipe import RecipeCreate, RecipeUpdate
 from src.backend.utils.errors import NotFoundException
 
+
 class RecipeService:
     def create(self, db: Session, recipe: RecipeCreate):
         db_recipe = Recipe(
