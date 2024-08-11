@@ -1,6 +1,6 @@
 from pydantic import BaseModel
 from datetime import datetime
-from typing import Optional
+from typing import Optional, List
 
 class ShoppingListBase(BaseModel):
     name: str
@@ -19,3 +19,14 @@ class ShoppingListItem(ShoppingListBase):
     
     class Config:
         from_attributes = True
+
+class ShoppingListGenerateRequest(BaseModel):
+    recipe_ids: List[int]
+
+class ShoppingListGenerateItem(BaseModel):
+    name: str
+    quantity: Optional[float] = None
+    unit: Optional[str] = None
+
+class ShoppingListGenerateResponse(BaseModel):
+    items: List[ShoppingListGenerateItem]

@@ -31,6 +31,7 @@ class Recipe(Base):
     ingredients = Column(JSON, nullable=False, default=list)
     image_url = Column(String)
     source_url = Column(String)
+    ingredients = Column(JSON, nullable=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     ingredients = Column(JSON, default=list, server_default='[]', nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
