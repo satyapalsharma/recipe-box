@@ -7,5 +7,6 @@ from src.backend.models.rating import Rating
 from src.backend.models.nutritional_info import NutritionalInfo
 from src.backend.models.meal_plan import MealPlan
 from src.backend.models.shopping_list import ShoppingList
+from src.backend.models.favorite import Favorite
 
-__all__ = ["User", "Recipe", "Category", "Tag", "Comment", "Rating", "NutritionalInfo", "MealPlan", "ShoppingList"]
+__all__ = ["User", "Recipe", "Category", "Tag", "Comment", "Rating", "NutritionalInfo", "MealPlan", "ShoppingList", "Favorite"]
