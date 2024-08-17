@@ -28,6 +28,7 @@ class RecipeUpdate(RecipeBase):
 class Recipe(RecipeBase):
     id: int
     user_id: int
+    share_token: Optional[str] = None
     user: User
     categories: List[Category] = []
     tags: List[Tag] = []

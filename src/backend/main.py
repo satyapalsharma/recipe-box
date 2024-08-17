@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from src.backend.config import settings
-from src.backend.routes import auth, recipes, users, comments, ratings, categories, tags, meal_plans, shopping_lists, nutrition, upload, export, import_data, favorites
+from src.backend.routes import auth, recipes, users, comments, ratings, categories, tags, meal_plans, shopping_lists, nutrition, upload, export, import_data, share
 
 app = FastAPI(
     title="Recipe Box API",
@@ -32,7 +32,7 @@ app.include_router(nutrition.router, prefix="/api/nutrition", tags=["nutrition"]
 app.include_router(upload.router, prefix="/api/upload", tags=["upload"])
 app.include_router(export.router, prefix="/api/export", tags=["export"])
 app.include_router(import_data.router, prefix="/api/import", tags=["import"])
-app.include_router(favorites.router, prefix="/api", tags=["favorites"])
+app.include_router(share.router, prefix="/share", tags=["share"])
 
 @app.get("/api/health")
 def health_check():
