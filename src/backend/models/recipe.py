@@ -27,7 +27,7 @@ class Recipe(Base):
     cook_time = Column(Integer)
     servings = Column(Integer)
     difficulty = Column(String)
-    image_url = Column(String)
+    image_url = Column(String(255), nullable=True)
     source_url = Column(String)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     share_token = Column(String, unique=True, index=True, nullable=True)
