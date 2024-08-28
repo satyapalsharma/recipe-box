@@ -22,7 +22,7 @@ app.add_middleware(
 app.include_router(auth.router, prefix="/api/auth", tags=["auth"])
 app.include_router(users.router, prefix="/api/users", tags=["users"])
 app.include_router(recipes.router, prefix="/api/recipes", tags=["recipes"])
-app.include_router(comments.router, prefix="/api/comments", tags=["comments"])
+app.include_router(comments.router, prefix="/api/v1/comments", tags=["comments"])
 app.include_router(ratings.router, prefix="/api/ratings", tags=["ratings"])
 app.include_router(categories.router, prefix="/api/categories", tags=["categories"])
 app.include_router(tags.router, prefix="/api/tags", tags=["tags"])
