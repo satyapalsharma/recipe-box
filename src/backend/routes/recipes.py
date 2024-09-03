@@ -1,13 +1,17 @@
 from fastapi import APIRouter, Depends, HTTPException, status, Query
+from fastapi.responses import Response
 from sqlalchemy.orm import Session
 from src.backend.database import get_db
 from src.backend.schemas.recipe import RecipeCreate, Recipe as RecipeSchema
 from src.backend.schemas.nutrition_cutrition import NutritionResponse
 from src.backend.services.recipe_service import RecipeService
+from src.backend.services.export_service import ExportService
 from src.backend.services.nutrition_calculator import calculate_nutrition
+from src.backend.utils.errors import NotFoundException
 
 router = APIRouter()
 recipe_service = RecipeService()
+export_service = ExportService()
 
 @router.post("/", response_model=RecipeSchema, status_code=status.HTTP_201_CREATED)
 def create_recipe(recipe: RecipeCreate, db: Session = Depends(get_db)):
@@ -59,3 +63,20 @@ def delete_recipe(recipe_id: int, db: Session = Depends(get_db)):
 @router.get("/search/ingredient")
 def search_by_ingredient(ingredient: str = Query(...), db: Session = Depends(get_db)):
     return recipe_service.search_by_ingredient(db, ingredient)
+
+@router.get("/{recipe_id}/export/pdf")
+def export_recipe_pdf(recipe_id: int, db: Session = Depends(get_db)):
+    try:
+        recipe = recipe_service.get_by_id(db, recipe_id)
+    except NotFoundException:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Recipe not found")
+    
+    pdf_bytes = export_service.export_pdf(db, recipe_id)
+    
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f"attachment; filename=\"recipe_{recipe_id}.pdf\""
+        }
+    )
