@@ -14,8 +14,14 @@ def create_recipe(recipe: RecipeCreate, db: Session = Depends(get_db)):
     return recipe_service.create(db, recipe)
 
 @router.get("/", response_model=list[RecipeSchema])
-def list_recipes(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
-    return recipe_service.get_all(db, skip, limit)
+def list_recipes(
+    skip: int = 0,
+    limit: int = 100,
+    category: str | None = Query(None, description="Filter by category name (case-insensitive, partial match)"),
+    tag: str | None = Query(None, description="Filter by tag name (case-insensitive, partial match)"),
+    db: Session = Depends(get_db)
+):
+    return recipe_service.get_all(db, skip, limit, category=category, tag=tag)
 
 @router.get("/{recipe_id}", response_model=RecipeSchema)
 def get_recipe(recipe_id: int, db: Session = Depends(get_db)):
