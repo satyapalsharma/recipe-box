@@ -1,22 +1,22 @@
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel
 from datetime import datetime
-from typing import Optional
 
 
 class CommentCreate(BaseModel):
-    content: str = Field(min_length=1, max_length=5000)
+    recipe_id: int
+    content: str
 
 
 class CommentUpdate(BaseModel):
-    content: str = Field(min_length=1, max_length=5000)
+    content: str
 
 
 class CommentResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
     id: int
-    recipe_id: int
     user_id: int
+    recipe_id: int
     content: str
     created_at: datetime
-    updated_at: datetime
+
+    class Config:
+        from_attributes = True
