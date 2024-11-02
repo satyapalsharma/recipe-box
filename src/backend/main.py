@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from src.backend.config import settings
+from src.backend.database import init_db
 from src.backend.routes import auth, recipes, users, comments, ratings, categories, tags, meal_plans, shopping_lists, nutrition, upload, export, import_data, share
 
 app = FastAPI(
@@ -8,6 +9,12 @@ app = FastAPI(
     description="A comprehensive recipe management system API",
     version="1.0.0"
 )
+
+
+@app.on_event("startup")
+def on_startup():
+    init_db()
+
 
 # CORS middleware
 app.add_middleware(
@@ -22,7 +29,7 @@ app.add_middleware(
 app.include_router(auth.router, prefix="/api/auth", tags=["auth"])
 app.include_router(users.router, prefix="/api/users", tags=["users"])
 app.include_router(recipes.router, prefix="/api/recipes", tags=["recipes"])
-app.include_router(comments.router, prefix="/api/comments", tags=["comments"])
+app.include_router(comments.router, prefix="/api/v1/comments", tags=["comments"])
 app.include_router(ratings.router, prefix="/api/ratings", tags=["ratings"])
 app.include_router(categories.router, prefix="/api/categories", tags=["categories"])
 app.include_router(tags.router, prefix="/api/tags", tags=["tags"])

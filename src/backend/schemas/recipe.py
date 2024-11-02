@@ -1,9 +1,7 @@
+from typing import List, Optional
 from pydantic import BaseModel
-from datetime import datetime
-from typing import Optional, List, Any
-from src.backend.schemas.category import Category
-from src.backend.schemas.tag import Tag
-from src.backend.schemas.user import User
+from .comment import CommentResponse
+
 
 class RecipeBase(BaseModel):
     title: str
@@ -14,26 +12,30 @@ class RecipeBase(BaseModel):
     servings: Optional[int] = None
     difficulty: Optional[str] = None
     image_url: Optional[str] = None
-    source_url: Optional[str] = None
-    ingredients: Optional[Any] = None
+    category_id: Optional[int] = None
+    author_id: Optional[int] = None
+
 
 class RecipeCreate(RecipeBase):
-    category_ids: Optional[List[int]] = []
-    tag_ids: Optional[List[int]] = []
+    pass
+
 
 class RecipeUpdate(RecipeBase):
-    category_ids: Optional[List[int]] = None
-    tag_ids: Optional[List[int]] = None
+    title: Optional[str] = None
+    description: Optional[str] = None
+    instructions: Optional[str] = None
+    prep_time: Optional[int] = None
+    cook_time: Optional[int] = None
+    servings: Optional[int] = None
+    difficulty: Optional[str] = None
+    image_url: Optional[str] = None
+    category_id: Optional[int] = None
+
 
 class Recipe(RecipeBase):
     id: int
-    user_id: int
-    share_token: Optional[str] = None
-    user: User
-    categories: List[Category] = []
-    tags: List[Tag] = []
-    created_at: datetime
-    updated_at: datetime
-    
+    comments: List[CommentResponse] = []
+    comment_count: int = 0
+
     class Config:
         from_attributes = True

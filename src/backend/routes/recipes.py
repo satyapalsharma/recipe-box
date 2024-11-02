@@ -1,61 +1,79 @@
-from fastapi import APIRouter, Depends, HTTPException, status, Query
-from sqlalchemy.orm import Session
-from src.backend.database import get_db
-from src.backend.schemas.recipe import RecipeCreate, Recipe as RecipeSchema
-from src.backend.schemas.nutrition_cutrition import NutritionResponse
-from src.backend.services.recipe_service import RecipeService
-from src.backend.services.nutrition_calculator import calculate_nutrition
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy.orm import Session, selectinload
+from sqlalchemy import func
+from typing import List
+from ..database import get_db
+from ..models.recipe import Recipe as RecipeModel
+from ..models.comment import Comment as CommentModel
+from ..schemas.recipe import RecipeCreate, RecipeUpdate, Recipe as RecipeSchema
 
 router = APIRouter()
-recipe_service = RecipeService()
 
-@router.post("/", response_model=RecipeSchema, status_code=status.HTTP_201_CREATED)
+
+@router.post("/", response_model=RecipeSchema)
 def create_recipe(recipe: RecipeCreate, db: Session = Depends(get_db)):
-    return recipe_service.create(db, recipe)
+    db_recipe = RecipeModel(**recipe.dict())
+    db.add(db_recipe)
+    db.commit()
+    db.refresh(db_recipe)
+    return db_recipe
 
-@router.get("/", response_model=list[RecipeSchema])
+
+@router.get("/", response_model=List[RecipeSchema])
 def list_recipes(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
-    return recipe_service.get_all(db, skip, limit)
+    recipes = (
+        db.query(RecipeModel, func.count(CommentModel.id).label("comment_count"))
+        .outerjoin(CommentModel, CommentModel.recipe_id == RecipeModel.id)
+        .group_by(RecipeModel.id)
+        .offset(skip)
+        .limit(limit)
+        .all()
+    )
+    result = []
+    for recipe, count in recipes:
+        recipe.comment_count = count
+        result.append(recipe)
+    return result
+
 
 @router.get("/{recipe_id}", response_model=RecipeSchema)
 def get_recipe(recipe_id: int, db: Session = Depends(get_db)):
-    return recipe_service.get_by_id(db, recipe_id)
-
-@router.get("/{recipe_id}/nutrition", response_model=NutritionResponse)
-def get_recipe_nutrition(recipe_id: int, db: Session = Depends(get_db)):
-    recipe = recipe_service.get_by_id(db, recipe_id)
-    ingredients = recipe.ingredients or []
-    servings = recipe.servings or 4
-    
-    nutrition = calculate_nutrition(ingredients, servings)
-    
-    # Count matched ingredients
-    matched = len(ingredients) - len([w for w in nutrition["warnings"] if "Unknown ingredient" in w])
-    
-    return NutritionResponse(
-        calories=nutrition["calories"],
-        protein_g=nutrition["protein_g"],
-        fat_g=nutrition["fat_g"],
-        carbs_g=nutrition["carbs_g"],
-        warnings=nutrition["warnings"],
-        total_calories=nutrition["total_calories"],
-        total_protein_g=nutrition["total_protein_g"],
-        total_fat_g=nutrition["total_fat_g"],
-        total_carbs_g=nutrition["total_carbs_g"],
-        servings=servings,
-        ingredient_count=len(ingredients),
-        matched_ingredients=matched,
+    recipe = (
+        db.query(RecipeModel)
+        .options(selectinload(RecipeModel.comments))
+        .filter(RecipeModel.id == recipe_id)
+        .first()
     )
+    if not recipe:
+        raise HTTPException(status_code=404, detail="Recipe not found")
+    recipe.comments.sort(key=lambda c: c.created_at)
+    recipe.comment_count = len(recipe.comments)
+    return recipe
+
 
 @router.put("/{recipe_id}", response_model=RecipeSchema)
-def update_recipe(recipe_id: int, recipe: RecipeCreate, db: Session = Depends(get_db)):
-    return recipe_service.update(db, recipe_id, recipe)
+def update_recipe(recipe_id: int, recipe: RecipeUpdate, db: Session = Depends(get_db)):
+    db_recipe = db.query(RecipeModel).filter(RecipeModel.id == recipe_id).first()
+    if not db_recipe:
+        raise HTTPException(status_code=404, detail="Recipe not found")
+    for key, value in recipe.dict(exclude_unset=True).items():
+        setattr(db_recipe, key, value)
+    db.commit()
+    db.refresh(db_recipe)
+    return db_recipe
 
-@router.delete("/{recipe_id}", status_code=status.HTTP_204_NO_CONTENT)
+
+@router.delete("/{recipe_id}")
 def delete_recipe(recipe_id: int, db: Session = Depends(get_db)):
-    recipe_service.delete(db, recipe_id)
-    return None
+    db_recipe = db.query(RecipeModel).filter(RecipeModel.id == recipe_id).first()
+    if not db_recipe:
+        raise HTTPException(status_code=404, detail="Recipe not found")
+    db.delete(db_recipe)
+    db.commit()
+    return {"message": "Recipe deleted successfully"}
+
 
 @router.get("/search/ingredient")
 def search_by_ingredient(ingredient: str = Query(...), db: Session = Depends(get_db)):
-    return recipe_service.search_by_ingredient(db, ingredient)
+    recipes = db.query(RecipeModel).filter(RecipeModel.title.contains(ingredient)).all()
+    return recipes

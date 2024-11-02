@@ -1,21 +1,22 @@
 from pydantic import BaseModel
 from datetime import datetime
-from typing import Optional
-from src.backend.schemas.user import User
 
-class CommentBase(BaseModel):
+
+class CommentCreate(BaseModel):
+    recipe_id: int
     content: str
 
-class CommentCreate(CommentBase):
-    recipe_id: int
 
-class Comment(CommentBase):
+class CommentUpdate(BaseModel):
+    content: str
+
+
+class CommentResponse(BaseModel):
     id: int
-    recipe_id: int
     user_id: int
-    user: User
+    recipe_id: int
+    content: str
     created_at: datetime
-    updated_at: datetime
-    
+
     class Config:
         from_attributes = True
