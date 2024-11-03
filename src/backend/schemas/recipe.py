@@ -1,41 +1,36 @@
-from typing import List, Optional
 from pydantic import BaseModel
-from .comment import CommentResponse
+from typing import Optional, List
+from .category import CategoryResponse
+from .tag import TagResponse
+from .user import UserResponse
 
 
 class RecipeBase(BaseModel):
     title: str
     description: Optional[str] = None
-    instructions: str
     prep_time: Optional[int] = None
     cook_time: Optional[int] = None
     servings: Optional[int] = None
     difficulty: Optional[str] = None
     image_url: Optional[str] = None
-    category_id: Optional[int] = None
-    author_id: Optional[int] = None
 
 
 class RecipeCreate(RecipeBase):
-    pass
+    category_ids: List[int] = []
+    tag_ids: List[int] = []
 
 
 class RecipeUpdate(RecipeBase):
-    title: Optional[str] = None
-    description: Optional[str] = None
-    instructions: Optional[str] = None
-    prep_time: Optional[int] = None
-    cook_time: Optional[int] = None
-    servings: Optional[int] = None
-    difficulty: Optional[str] = None
-    image_url: Optional[str] = None
-    category_id: Optional[int] = None
+    category_ids: List[int] = []
+    tag_ids: List[int] = []
 
 
 class Recipe(RecipeBase):
     id: int
-    comments: List[CommentResponse] = []
-    comment_count: int = 0
+    author_id: int
+    author: Optional[UserResponse] = None
+    categories: List[CategoryResponse] = []
+    tags: List[TagResponse] = []
 
     class Config:
         from_attributes = True
