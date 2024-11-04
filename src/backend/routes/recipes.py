@@ -1,13 +1,15 @@
-from fastapi import APIRouter, Depends, HTTPException, status, Query
+from fastapi import APIRouter, Depends, HTTPException, status, Query, File, UploadFile
 from sqlalchemy.orm import Session
 from src.backend.database import get_db
 from src.backend.schemas.recipe import RecipeCreate, Recipe as RecipeSchema
 from src.backend.schemas.nutrition_cutrition import NutritionResponse
 from src.backend.services.recipe_service import RecipeService
+from src.backend.services.upload_service import UploadService
 from src.backend.services.nutrition_calculator import calculate_nutrition
 
 router = APIRouter()
 recipe_service = RecipeService()
+upload_service = UploadService()
 
 @router.post("/", response_model=RecipeSchema, status_code=status.HTTP_201_CREATED)
 def create_recipe(recipe: RecipeCreate, db: Session = Depends(get_db)):
@@ -61,6 +63,15 @@ def update_recipe(recipe_id: int, recipe: RecipeCreate, db: Session = Depends(ge
 def delete_recipe(recipe_id: int, db: Session = Depends(get_db)):
     recipe_service.delete(db, recipe_id)
     return None
+
+@router.post("/{recipe_id}/image")
+def upload_recipe_image(recipe_id: int, file: UploadFile = File(...), db: Session = Depends(get_db)):
+    recipe = recipe_service.get_by_id(db, recipe_id)
+    upload_result = upload_service.upload_recipe_image(file)
+    recipe.image_url = upload_result["url"]
+    db.commit()
+    db.refresh(recipe)
+    return {"image_url": recipe.image_url}
 
 @router.get("/search/ingredient")
 def search_by_ingredient(ingredient: str = Query(...), db: Session = Depends(get_db)):
