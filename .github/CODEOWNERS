@@ -1,0 +1,40 @@
+# Code Owners
+#
+# This file maps paths to the individuals or teams responsible for them.
+# Used by GitHub for automatic review assignment.
+# See https://docs.github.com/en/repositories/working-with-files/using-files/using-a-codeowners-file
+
+# Default owners for everything in the repo
+*       @<your-org>/maintainers
+
+# Backend source code
+src/backend/          @<your-org>/maintainers
+
+# Tests
+tests/                @<your-org>/maintainers
+
+# Database migrations
+alembic/              @<your-org>/maintainers
+
+# Project configuration & docs
+.editorconfig          @<your-org>/maintainers
+.gitignore             @<your-org>/maintainers
+CONTRIBUTING.md        @<your-org>/maintainers
+CHANGELOG.md           @<your-org>/maintainers
+SECURITY.md            @<your-org>/maintainers
+requirements.txt       @<your-org>/maintainers
+
+# CI / GitHub config
+.github/               @<your-org>/maintainers
+
+# Docker
+Dockerfile             @<your-org>/maintainers
+.dockerignore          @<your-org>/maintainers
+
+# Root-level config files
+*.yml                  @<your-org>/maintainers
+*.yaml                 @<your-org>/maintainers
+*.toml                 @<your-org>/maintainers
+*.json                 @<your-org>/maintainers
+*.cfg                  @<your-org>/maintainers
+*.ini                  @<your-org>/maintainers
