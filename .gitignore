@@ -10,6 +10,9 @@ venv/
 *.egg-info/
 dist/
 build/
+*.egg
+*.manifest
+*.spec
 
 # Node
 node_modules/
@@ -24,6 +27,8 @@ yarn-error.log*
 .env
 .env.local
 .env.*.local
+.envrc
+.direnv/
 
 # IDE
 .vscode/
@@ -33,6 +38,11 @@ yarn-error.log*
 
 # OS
 .DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
 Thumbs.db
 
 # Uploads
@@ -45,6 +55,7 @@ uploads/
 # Database
 *.db
 *.sqlite
+*.db-journal
 
 # Prisma
 src/frontend/prisma/migrations/
@@ -52,3 +63,35 @@ src/frontend/prisma/migrations/
 # GitForge internal tempfiles
 .gitforge_*.msg
 .gitforge_*.tmp
+
+# Testing
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.coverage
+.coverage.*
+htmlcov/
+.hypothesis/
+*.cover
+*.py,cover
+
+# Build / packaging
+pip-wheel-metadata/
+*.mo
+*.pot
+poetry.lock
+.python-version
+
+# Misc
+*.log
+*.orig
+*.rej
+.cache/
+*.pyo
+*.pyd
+.installed.cfg
+
+# Git
+*.orig
+*.rej

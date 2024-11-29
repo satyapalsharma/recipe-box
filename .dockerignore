@@ -1,0 +1,53 @@
+# Docker ignore — exclude files not needed in the image
+
+# Version control
+.git
+.gitignore
+
+# Dependencies
+node_modules/
+
+# Build artifacts
+dist/
+build/
+
+# Environment
+.env
+.env.*
+.envrc
+
+# Tests / coverage
+coverage/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# IDE
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Uploads (generated at runtime)
+uploads/
+
+# Database files
+*.db
+*.sqlite
+*.db-journal
+
+# Logs
+logs/
+*.log
+
+# Alembic migration history (not needed in production image)
+alembic/versions/
+
+# Misc
+*.pyc
+__pycache__/
+.venv/
+venv/
+.egg-info/
