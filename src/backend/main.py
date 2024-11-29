@@ -1,16 +1,63 @@
-from fastapi import FastAPI
-from fastapi.staticfiles import StaticFiles
-from fastapi.middleware.cors import CORSMiddleware
+import logging
+import signal
+import sys
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+from pydantic import ValidationError
 
 from src.backend.config import Settings
 from src.backend.database import init_db
-from src.backend.routes import auth, categories, comments, export, favorites, import_data, meal_plans, nutrition, ratings, recipes, share, shopping_lists, tags, upload, users
+from src.backend.routes import (
+    auth,
+    categories,
+    comments,
+    export,
+    favorites,
+    import_data,
+    meal_plans,
+    nutrition,
+    ratings,
+    recipes,
+    share,
+    shopping_lists,
+    tags,
+    upload,
+    users,
+)
+
+# ── Logging ────────────────────────────────────────────────────────
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+    handlers=[logging.StreamHandler(sys.stdout)],
+)
+logger = logging.getLogger(
+ame__)
+
+
+# ── Lifespan (replaces deprecated @on_event) ────────────────────────
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Startup
+    logger.info("Starting Recipe API…")
+    init_db()
+    logger.info("Database initialised.")
+    yield
+    # Shutdown
+    logger.info("Shutting down Recipe API.")
+
 
 settings = Settings()
 
-app = FastAPI(title="Recipe API", version="1.0.0")
+app = FastAPI(
+    title="Recipe API",
+    version="1.0.0",
+    lifespan=lifespan,
+)
 
-# CORS middleware
+# ── CORS middleware ────────────────────────────────────────────────
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -19,10 +66,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Static files mount for uploaded images
+# ── Static files ──────────────────────────────────────────────────
 app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 
-# Include routers
+# ── Routers ───────────────────────────────────────────────────────
 app.include_router(auth.router, prefix="/api/auth", tags=["auth"])
 app.include_router(users.router, prefix="/api/users", tags=["users"])
 app.include_router(recipes.router, prefix="/api/recipes", tags=["recipes"])
@@ -40,11 +87,56 @@ app.include_router(import_data.router, prefix="/api/import", tags=["import"])
 app.include_router(upload.router, prefix="/api/upload", tags=["upload"])
 
 
+# ── Health check ──────────────────────────────────────────────────
 @app.get("/api/health")
 def health_check():
     return {"status": "ok"}
 
 
-@app.on_event("startup")
-def on_startup():
-    init_db()
+# ── Global exception handlers ─────────────────────────────────────
+
+@app.exception_handler(ValidationError)
+async def validation_error_handler(request: Request, exc: ValidationError):
+    logger.error("Validation error on %s %s: %s", request.method, request.url.path, exc)
+    return JSONResponse(
+        status_code=422,
+        content={
+            "detail": "Validation error",
+            "errors": exc.errors(),
+        },
+    )
+
+
+@app.exception_handler(Exception)
+async def global_exception_handler(request: Request, exc: Exception):
+    logger.exception("Unhandled exception on %s %s", request.method, request.url.path)
+    return JSONResponse(
+        status_code=500,
+        content={
+            "detail": "Internal server error",
+            "message": str(exc) if settings.DEBUG else None,
+        },
+    )
+
+
+# ── Signal handlers (graceful shutdown) ────────────────────────────
+def _handle_signal(signum, _frame):
+    sig_name = signal.Signals(signum).name
+    logger.info("Received %s — initiating graceful shutdown.", sig_name)
+    sys.exit(0)
+
+
+signal.signal(signal.SIGINT, _handle_signal)
+signal.signal(signal.SIGTERM, _handle_signal)
+
+
+# ── Unhandled-rejection guard (Python ≥ 3.8) ──────────────────────
+import asyncio
+
+
+def _handle_unhandled_exception(loop, context):
+    msg = context.get("exception", context["message"])
+    logger.critical("Unhandled asyncio exception: %s", msg, exc_info=msg)
+
+
+asyncio.get_event_loop().set_exception_handler(_handle_unhandled_exception)
