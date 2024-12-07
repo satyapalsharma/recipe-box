@@ -95,3 +95,7 @@ poetry.lock
 # Git
 *.orig
 *.rej
+coverage/
+.turbo/
+.vercel/
+*.pyc
