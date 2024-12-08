@@ -1,1 +1,28 @@
-from pydantic import BaseModel\nfrom datetime import datetime\nfrom typing import Optional, List\nfrom src.backend.schemas.recipe import Recipe\n\nclass RecipeSummary(BaseModel):\n    id: int\n    title: str\n    description: Optional[str] = None\n    image_url: Optional[str] = None\n    created_at: datetime\n    \n    class Config:\n        from_attributes = True\n\nclass UserProfile(BaseModel):\n    username: str\n    bio: Optional[str] = None\n    avatar_url: Optional[str] = None\n    recipe_count: int\n    recipes: List[RecipeSummary] = []\n\nclass ProfileUpdate(BaseModel):\n    bio: Optional[str] = None\n    avatar_url: Optional[str] = None\n
+from datetime import datetime
+from typing import List, Optional
+
+from pydantic import BaseModel, Field
+
+
+class RecipeSummary(BaseModel):
+    id: int
+    title: str
+    description: Optional[str] = None
+    image_url: Optional[str] = None
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class UserProfile(BaseModel):
+    username: str
+    bio: Optional[str] = None
+    avatar_url: Optional[str] = None
+    recipe_count: int
+    recipes: List[RecipeSummary] = Field(default_factory=list)
+
+
+class ProfileUpdate(BaseModel):
+    bio: Optional[str] = None
+    avatar_url: Optional[str] = None
