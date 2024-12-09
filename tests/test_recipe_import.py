@@ -98,7 +98,7 @@ def test_fetch_html_request_error():
 
 
 def test_parse_json_ld_single_recipe():
-    html = '<script type="application/ld+json'>{"@type": "Recipe", "name": "Pancakes"}</script>'
+    html = '<script type="application/ld+json">{"@type": "Recipe", "name": "Pancakes"}</script>'
     soup = BeautifulSoup(html, "html.parser")
     result = _parse_json_ld(soup)
     assert result == {"@type": "Recipe", "name": "Pancakes"}
