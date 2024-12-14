@@ -106,7 +106,7 @@ def test_parse_json_ld_single_recipe():
 
 def test_parse_json_ld_graph_wrapper():
     html = (
-        '<script type="application/ld+json'>'
+        '<script type="application/ld+json">'
         '{"@graph": [{"@type": "WebPage", "name": "Page"}, '
         '{"@type": "Recipe", "name": "Pancakes"}]}'
         "</script>"
