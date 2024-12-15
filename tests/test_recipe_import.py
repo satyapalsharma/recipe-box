@@ -117,7 +117,7 @@ def test_parse_json_ld_graph_wrapper():
 
 
 def test_parse_json_ld_no_recipe():
-    html = '<script type="application/ld+json'>{"@type": "WebPage", "name": "Page"}</script>'
+    html = '<script type="application/ld+json">{"@type": "WebPage", "name": "Page"}</script>'
     soup = BeautifulSoup(html, "html.parser")
     result = _parse_json_ld(soup)
     assert result is None
