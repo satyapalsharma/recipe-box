@@ -124,7 +124,7 @@ def test_parse_json_ld_no_recipe():
 
 
 def test_parse_json_ld_invalid_json():
-    html = '<script type="application/ld+json'>not valid json</script>'
+    html = '<script type="application/ld+json">not valid json</script>'
     soup = BeautifulSoup(html, "html.parser")
     result = _parse_json_ld(soup)
     assert result is None
