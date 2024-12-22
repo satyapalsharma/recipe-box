@@ -15,3 +15,6 @@ class TagResponse(TagBase):
 
     class Config:
         from_attributes = True
+
+
+Tag = TagResponse
