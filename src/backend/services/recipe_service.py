@@ -1,6 +1,6 @@
 import uuid
 from sqlalchemy.orm import Session
-from src.backend.models.recipe import Recipe, recipe_categories, recipe_tags
+from src.backend.models.recipe import Recipe, recipe_category, recipe_tag
 from src.backend.models.category import Category
 from src.backend.models.tag import Tag
 from src.backend.schemas.recipe import RecipeCreate, RecipeUpdate
