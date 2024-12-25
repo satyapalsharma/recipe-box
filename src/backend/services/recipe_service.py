@@ -48,15 +48,15 @@ class RecipeService:
 
         if category:
             query = query.join(
-                recipe_categories, Recipe.id == recipe_categories.c.recipe_id
-            ).join(Category, Category.id == recipe_categories.c.category_id).filter(
+                recipe_category, Recipe.id == recipe_category.c.recipe_id
+            ).join(Category, Category.id == recipe_category.c.category_id).filter(
                 Category.name.ilike(f"%{category}%")
             )
 
         if tag:
             query = query.join(
-                recipe_tags, Recipe.id == recipe_tags.c.recipe_id
-            ).join(Tag, Tag.id == recipe_tags.c.tag_id).filter(
+                recipe_tag, Recipe.id == recipe_tag.c.recipe_id
+            ).join(Tag, Tag.id == recipe_tag.c.tag_id).filter(
                 Tag.name.ilike(f"%{tag}%")
             )
 
