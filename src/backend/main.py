@@ -4,7 +4,9 @@ import sys
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 
 from src.backend.config import Settings
@@ -34,7 +36,7 @@ logging.basicConfig(
     handlers=[logging.StreamHandler(sys.stdout)],
 )
 logger = logging.getLogger(
-ame__)
+__name__)
 
 
 # ── Lifespan (replaces deprecated @on_event) ────────────────────────
