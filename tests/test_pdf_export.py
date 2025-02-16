@@ -36,7 +36,8 @@ def _make_recipe(
     recipe.image_url = image_url
     recipe.created_at = created_at or datetime(2024, 1, 15, 10, 30, 0)
     return recipe
-n
+
+
 def test_generate_recipe_pdf_returns_bytes():
     recipe = _make_recipe()
     pdf_bytes = generate_recipe_pdf(recipe)
